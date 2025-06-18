@@ -52,6 +52,7 @@
       import { INCEPTION_CLASSES } from './labels.js';
       
       window.predict = (path)=> {
+        document.getElementById('result').innerHTML = `模型加载预测收纳柜，请稍后...`
         const nImg = document.getElementById('mystery');
         nImg.src = path;
         nImg.onload = function() {
