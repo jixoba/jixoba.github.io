@@ -7,6 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <script src="./tf.min.js"></script>
+    <script type="text/javascript" src="./uni.webview.1.5.6.js"></script>
     <style>
       * {
         padding: 0;
@@ -20,6 +21,7 @@
       }
       img {
         width: 100%;
+        margin-top: 10px;
       }
       .btn {
         width: 80%;
@@ -30,50 +32,102 @@
         color: #ffffff;
         margin: 5px auto;
       }
+      #id {
+        margin-top: 20px;
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
       <h1>拍照识别物体</h1>
       <img id="mystery" src="../../imgs/1.png"/>
-      <div class="btn">拍照物体</div>
+      <div class="btn" onclick="clickBtn()">拍照物体</div>
+      <div id="result"></div>
     </div>
+    <script>
+      
+    </script>
     <script type="module">
       import { INCEPTION_CLASSES } from './labels.js';
+      
+      window.predict = (path)=> {
+        const nImg = document.getElementById('mystery');
+        nImg.src = path;
+        nImg.onload = function() {
+          const modelPath = '../../models/inception-v3/model.json'
+          tf.tidy(() => {
+            tf.loadGraphModel(modelPath, { fromTFHub: false }).then((model) => {
+              const mysteryImage = document.getElementById('mystery')
+              const myTensor = tf.browser.fromPixels(mysteryImage)
+              // Inception v3 expects an image resized to 299x299
+              const readyfied = tf.image
+                .resizeBilinear(myTensor, [299, 299], true)
+                .div(255)
+                .reshape([1, 299, 299, 3])
+
+              const result = model.predict(readyfied)
+              // result.print() // useless
+
+              const { values, indices } = tf.topk(result, 3)
+              // indices.print()
+
+              // Let's hear those winners
+              const winners = indices.dataSync()
+              // console.log(winners)
+              console.log(`
+                🥇 ${INCEPTION_CLASSES[winners[0]]},
+                🥈 ${INCEPTION_CLASSES[winners[1]]},
+                🥉 ${INCEPTION_CLASSES[winners[2]]}
+              `)
+              document.getElementById('result').innerHTML = `
+                🥇 ${INCEPTION_CLASSES[winners[0]]},<br/>
+                🥈 ${INCEPTION_CLASSES[winners[1]]},<br/>
+                🥉 ${INCEPTION_CLASSES[winners[2]]}
+              `
+            })
+          }) 
+        }
+      }
+      window.clickBtn = ()=> {
+        uni.postMessage({ data: 'camera' })
+      }
       document.addEventListener('UniAppJSBridgeReady', () => {
         // 此时可安全使用 window.uni
-        window.uni.postMessage({ data: 'ready' });
+        // window.uni.postMessage({ data: 'ready' });
+        uni.getEnv(function(res) {
+          console.log('当前环境：' + JSON.stringify(res));
+        });
       });
 
-      tf.ready().then(() => {
-        const modelPath = '../../models/inception-v3/model.json'
-        tf.tidy(() => {
-          tf.loadGraphModel(modelPath, { fromTFHub: false }).then((model) => {
-            const mysteryImage = document.getElementById('mystery')
-            const myTensor = tf.browser.fromPixels(mysteryImage)
-            // Inception v3 expects an image resized to 299x299
-            const readyfied = tf.image
-              .resizeBilinear(myTensor, [299, 299], true)
-              .div(255)
-              .reshape([1, 299, 299, 3])
+      // tf.ready().then(() => {
+      //   const modelPath = '../../models/inception-v3/model.json'
+      //   tf.tidy(() => {
+      //     tf.loadGraphModel(modelPath, { fromTFHub: false }).then((model) => {
+      //       const mysteryImage = document.getElementById('mystery')
+      //       const myTensor = tf.browser.fromPixels(mysteryImage)
+      //       // Inception v3 expects an image resized to 299x299
+      //       const readyfied = tf.image
+      //         .resizeBilinear(myTensor, [299, 299], true)
+      //         .div(255)
+      //         .reshape([1, 299, 299, 3])
 
-            const result = model.predict(readyfied)
-            // result.print() // useless
+      //       const result = model.predict(readyfied)
+      //       // result.print() // useless
 
-            const { values, indices } = tf.topk(result, 3)
-            // indices.print()
+      //       const { values, indices } = tf.topk(result, 3)
+      //       // indices.print()
 
-            // Let's hear those winners
-            const winners = indices.dataSync()
-            // console.log(winners)
-            console.log(`
-              🥇 ${INCEPTION_CLASSES[winners[0]]},
-              🥈 ${INCEPTION_CLASSES[winners[1]]},
-              🥉 ${INCEPTION_CLASSES[winners[2]]}
-            `)
-          })
-        })
-      })
+      //       // Let's hear those winners
+      //       const winners = indices.dataSync()
+      //       // console.log(winners)
+      //       console.log(`
+      //         🥇 ${INCEPTION_CLASSES[winners[0]]},
+      //         🥈 ${INCEPTION_CLASSES[winners[1]]},
+      //         🥉 ${INCEPTION_CLASSES[winners[2]]}
+      //       `)
+      //     })
+      //   })
+      // })
     </script>
   </body>
 </html>
