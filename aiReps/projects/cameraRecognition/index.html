@@ -50,43 +50,44 @@
     </div>
     <script type="module">
       import { INCEPTION_CLASSES } from './labels.js';
-      
+      var model;
+      window.onload = async () => {
+        const modelPath = '../../models/inception-v3/model.json'
+        model = await tf.loadGraphModel(modelPath, { fromTFHub: false });
+      }
       window.predict = (path)=> {
         document.getElementById('result').innerHTML = `模型加载预测中，请稍后...`
         const nImg = document.getElementById('mystery');
         nImg.src = path;
         nImg.onload = function() {
-          const modelPath = '../../models/inception-v3/model.json'
           tf.tidy(() => {
-            tf.loadGraphModel(modelPath, { fromTFHub: false }).then((model) => {
-              const mysteryImage = document.getElementById('mystery')
-              const myTensor = tf.browser.fromPixels(mysteryImage)
-              // Inception v3 expects an image resized to 299x299
-              const readyfied = tf.image
-                .resizeBilinear(myTensor, [299, 299], true)
-                .div(255)
-                .reshape([1, 299, 299, 3])
+            const mysteryImage = document.getElementById('mystery')
+            const myTensor = tf.browser.fromPixels(mysteryImage)
+            // Inception v3 expects an image resized to 299x299
+            const readyfied = tf.image
+              .resizeBilinear(myTensor, [299, 299], true)
+              .div(255)
+              .reshape([1, 299, 299, 3])
 
-              const result = model.predict(readyfied)
-              // result.print() // useless
+            const result = model.predict(readyfied)
+            // result.print() // useless
 
-              const { values, indices } = tf.topk(result, 3)
-              // indices.print()
+            const { values, indices } = tf.topk(result, 3)
+            // indices.print()
 
-              // Let's hear those winners
-              const winners = indices.dataSync()
-              // console.log(winners)
-              console.log(`
-                🥇 ${INCEPTION_CLASSES[winners[0]]},
-                🥈 ${INCEPTION_CLASSES[winners[1]]},
-                🥉 ${INCEPTION_CLASSES[winners[2]]}
-              `)
-              document.getElementById('result').innerHTML = `
-                🥇 ${INCEPTION_CLASSES[winners[0]]},<br/>
-                🥈 ${INCEPTION_CLASSES[winners[1]]},<br/>
-                🥉 ${INCEPTION_CLASSES[winners[2]]}
-              `
-            })
+            // Let's hear those winners
+            const winners = indices.dataSync()
+            // console.log(winners)
+            console.log(`
+              🥇 ${INCEPTION_CLASSES[winners[0]]},
+              🥈 ${INCEPTION_CLASSES[winners[1]]},
+              🥉 ${INCEPTION_CLASSES[winners[2]]}
+            `)
+            document.getElementById('result').innerHTML = `
+              🥇 ${INCEPTION_CLASSES[winners[0]]},<br/>
+              🥈 ${INCEPTION_CLASSES[winners[1]]},<br/>
+              🥉 ${INCEPTION_CLASSES[winners[2]]}
+            `
           }) 
         }
       }
