@@ -36,6 +36,9 @@
       #id {
         margin-top: 20px;
       }
+      #result {
+        margin: 20px 30px;
+      }
     </style>
   </head>
   <body>
@@ -45,14 +48,11 @@
       <div class="btn" onclick="clickBtn()">拍照物体</div>
       <div id="result"></div>
     </div>
-    <script>
-      
-    </script>
     <script type="module">
       import { INCEPTION_CLASSES } from './labels.js';
       
       window.predict = (path)=> {
-        document.getElementById('result').innerHTML = `模型加载预测收纳柜，请稍后...`
+        document.getElementById('result').innerHTML = `模型加载预测中，请稍后...`
         const nImg = document.getElementById('mystery');
         nImg.src = path;
         nImg.onload = function() {
