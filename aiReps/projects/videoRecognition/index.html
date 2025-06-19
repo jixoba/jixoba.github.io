@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta content="email=no" name="format-detection" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <title>视频识别</title>
+    <script src="./tf.min.js"></script>
+    <script type="text/javascript" src="./uni.webview.1.5.6.js"></script>
+    
+  </head>
+  <body>
+    <video id="videoElement" autoplay playsinline></video>
+  </body>
+  <script>
+    const video = document.getElementById('videoElement');
+    if (navigator.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+          video.srcObject = stream; // 绑定视频流
+        })
+        .catch(error => {
+          console.error('摄像头访问失败:', error);
+        });
+    } else {
+      alert("浏览器不支持摄像头功能");
+    }
+  </script>
+</html>
