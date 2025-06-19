@@ -52,11 +52,13 @@
       import { INCEPTION_CLASSES } from './labels.js';
       var model;
       window.onload = async () => {
+        document.getElementById('result').innerHTML = `模型加载中，请稍后...`
         const modelPath = '../../models/inception-v3/model.json'
         model = await tf.loadGraphModel(modelPath, { fromTFHub: false });
+        document.getElementById('result').innerHTML = `模型加载完成，可以进行拍照预测`
       }
       window.predict = (path)=> {
-        document.getElementById('result').innerHTML = `模型加载预测中，请稍后...`
+        document.getElementById('result').innerHTML = `模型预测中，请稍后...`
         const nImg = document.getElementById('mystery');
         nImg.src = path;
         nImg.onload = function() {
